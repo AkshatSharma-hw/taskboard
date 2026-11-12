@@ -43,6 +43,10 @@ If `APPS_SCRIPT_URL` is empty, the app runs in **local mode** and stores data in
 
 To share with your team on the same network, set `HOST=0.0.0.0` and have them open `http://<your-computer-ip>:4000`.
 
+**Same-origin writes.** The API refuses changes sent by another website open in your browser, so a page you visit can't edit your cards through localhost. The Taskboard UI, Ultron and command-line tools such as `curl` are unaffected.
+
+**Tests.** `npm test` starts an isolated server in local mode with a temporary data folder (`TASKBOARD_DATA_DIR`) and checks the API. It never touches your sheet or `data/`.
+
 ---
 
 ## How data is stored

@@ -15,7 +15,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 const SHEET_URL = (process.env.APPS_SCRIPT_URL || '').trim();
 const SHEET_TOKEN = (process.env.SHEET_TOKEN || '').trim();
 const SYNC_SECONDS = Number(process.env.SYNC_INTERVAL_SECONDS) || 30;
-const DATA_DIR = path.join(ROOT, 'data');
+const DATA_DIR = process.env.TASKBOARD_DATA_DIR ? path.resolve(process.env.TASKBOARD_DATA_DIR) : path.join(ROOT, 'data');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const LOCAL_DB = path.join(DATA_DIR, 'db.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -460,11 +460,29 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+// Writes must come from this app's own pages or from non-browser clients (Ultron, curl).
+// Without this, any website open in the browser could change cards through localhost (CSRF).
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  if (origin) {
+    try {
+      return new URL(origin).host === req.headers.host;
+    } catch {
+      return false;
+    }
+  }
+  const site = req.headers['sec-fetch-site'];
+  return !site || site === 'same-origin' || site === 'none';
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (!url.pathname.startsWith('/api/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { ok: false, error: 'Method not allowed' });
     return serveStatic(req, res, url.pathname);
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD' && !sameOrigin(req)) {
+    return send(res, 403, { ok: false, error: 'Cross-origin request refused' });
   }
   try {
     const r = routes.find((x) => x.method === req.method && x.re.test(url.pathname));
