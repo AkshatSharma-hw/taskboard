@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taskboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230c66e4'/><rect x='3' y='3' width='4' height='9' rx='1' fill='white'/><rect x='9' y='3' width='4' height='6' rx='1' fill='white'/></svg>">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo"></span>Taskboard</div>
+    <select id="boardSelect" aria-label="Board"></select>
+    <button id="newBoardBtn" class="btn btn-top">+ New board</button>
+    <div class="spacer"></div>
+    <input id="search" type="search" placeholder="Search issues…  /" aria-label="Search">
+    <button id="syncBadge" class="sync" title="Sync status"></button>
+    <button id="membersBtn" class="btn btn-top">Members</button>
+    <button id="meBtn" class="me" title="Change your name"></button>
+  </header>
+  <section id="boardbar" class="boardbar"></section>
+  <main id="main"></main>
+  <div id="modalRoot"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
