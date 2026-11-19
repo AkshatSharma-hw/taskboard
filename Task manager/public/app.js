@@ -347,7 +347,29 @@ function boardHTML(b) {
     ? `<form data-form="add-list"><input id="addListInput" name="name" placeholder="List name" autocomplete="off">
         <div class="row"><button class="btn btn-primary btn-sm">Add list</button><button type="button" class="icon-btn" data-act="add-list-cancel" style="color:#fff">✕</button></div></form>`
     : `<button class="btn" data-act="add-list">+ Add another list</button>`;
-  return `<div class="board" id="board">${lists.join('')}<div class="list add-list">${addList}</div></div>`;
+  const laneRow = laneHTML(b);
+  return `<div class="board${laneRow ? ' with-lane' : ''}" id="board">${lists.join('')}<div class="list add-list">${addList}</div></div>` + laneRow;
+}
+
+// Ultron's lane, below your own lists (D-444): its tickets in their stages, read here and opened by a click. Its cards
+// are not draggable, so nothing dragged here can land among your lists, and your own cards never move into it.
+function laneHTML(b) {
+  const L = window.TaskboardLane;
+  if (!L || L.isLaneBoard(b, status.laneKey)) return '';
+  const v = L.laneView(D, status.laneKey);
+  if (!v.board) return '';
+  const cols = v.stages.map((s) => `
+    <div class="lane-stage">
+      <div class="list-head"><span class="list-name">${esc(s.name)}</span><span class="list-count">${s.cards.length}</span></div>
+      ${s.cards.map((c) => `
+        <div class="card lane-card" data-open="${esc(c.id)}" tabindex="0">
+          <div class="title">${esc(c.title)}</div>
+          <div class="meta"><span class="card-key">${esc(c.key)}</span>${prioIcon(c.priority)}${c.agent ? `<span class="badge">${esc(c.agent)}</span>` : ''}</div>
+        </div>`).join('')}
+    </div>`).join('');
+  return `<section class="ultron-lane" aria-label="Ultron lane">
+    <h2>${esc(v.board.name)} lane <span class="sub">${v.open} open · Ultron's work, kept apart from your lists</span></h2>
+    <div class="lane-stages">${cols}</div></section>`;
 }
 
 function cardHTML(c, counts) {

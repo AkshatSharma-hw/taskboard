@@ -9,12 +9,15 @@ loadEnv(path.join(ROOT, '.env'));
 
 const { Store, readJSON } = require('./lib/store');
 const { SheetBackend, LocalBackend } = require('./lib/backends');
+const lane = require('./public/lane');
 
 const PORT = Number(process.env.PORT) || 4000;
 const HOST = process.env.HOST || '127.0.0.1';
 const SHEET_URL = (process.env.APPS_SCRIPT_URL || '').trim();
 const SHEET_TOKEN = (process.env.SHEET_TOKEN || '').trim();
 const SYNC_SECONDS = Number(process.env.SYNC_INTERVAL_SECONDS) || 30;
+// Ultron's lane: a board of its own, shown below your own lists (D-444); your lists and cards are never moved.
+const LANE_KEY = (process.env.ULTRON_LANE_KEY || 'ULT').trim().toUpperCase();
 const DATA_DIR = process.env.TASKBOARD_DATA_DIR ? path.resolve(process.env.TASKBOARD_DATA_DIR) : path.join(ROOT, 'data');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const LOCAL_DB = path.join(DATA_DIR, 'db.json');
@@ -376,13 +379,15 @@ const route = (method, pattern, handler) => {
   routes.push({ method, re, keys, handler });
 };
 
-const snapshot = () => ({ state: S(), version: store.version, status: store.getStatus() });
+const statusOut = () => ({ ...store.getStatus(), laneKey: LANE_KEY });
+const snapshot = () => ({ state: S(), version: store.version, status: statusOut() });
 
 route('GET', '/api/state', (req, url) => {
-  if (url.searchParams.get('v') === String(store.version)) return { unchanged: true, status: store.getStatus() };
+  if (url.searchParams.get('v') === String(store.version)) return { unchanged: true, status: statusOut() };
   return snapshot();
 });
-route('GET', '/api/status', () => ({ status: store.getStatus() }));
+route('GET', '/api/status', () => ({ status: statusOut() }));
+route('GET', '/api/lane', () => ({ lane: lane.laneView(S(), LANE_KEY) }));
 route('POST', '/api/sync', async () => {
   try {
     await store.refresh();

@@ -65,6 +65,14 @@ Each tab is a table, and row 1 holds the column names.
 
 You can edit cells in the sheet directly (for example, retitle a card or change an assignee), and the app picks up the change on its next sync. Don't change the `id` columns. You can add your own extra columns; the app ignores them and keeps them.
 
+## Ultron's lane
+
+Ultron's own work shows as a lane below your lists on every board: one ticket per agent task, tagged with its agent
+(`agent:<name>`), in six stages: Backlog, To Do, In Progress, In Review, Blocked, Done. The lane is a board of its own
+(key `ULT`; set `ULTRON_LANE_KEY` to change it), so it is stored in the same Sheet tabs and your boards, lists and cards
+are never moved or changed by it. Click a lane ticket to open it. `GET /api/lane` returns the lane as columns.
+No trace or run detail is ever written here: Ultron keeps those on its own machine.
+
 ## Updating the Apps Script
 
 After you change `Code.gs`, go to **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. This keeps the same URL.
